@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <title>IDS - Live Packet Viewer</title>
+    <style>
+      body { font-family: Arial, sans-serif; background:#111; color:#eee; padding:12px; }
+      table { width:100%; border-collapse:collapse; margin-top:12px }
+      th, td { padding:6px 8px; text-align:left; border-bottom:1px solid #222; font-size:13px }
+      th { color:#ddd; background:#1a1a1a; position:sticky; top:0 }
+      .small { color:#9aa; font-size:12px }
+      .payload { font-family:monospace; color:#cfc; background:#071; padding:2px 4px; border-radius:3px; }
+      #status { margin-top: 6px; color:#9f9 }
+    </style>
+  </head>
+  <body>
+    <h2>IDS - Live Packet Viewer</h2>
+    <div>Showing the most recent packets captured by the IDS server. Refreshes every 2s.</div>
+    <div id="status">Connecting...</div>
+
+    <table id="packets">
+      <thead>
+        <tr><th>Time</th><th>Src</th><th>Dst</th><th>Proto</th><th>Sport</th><th>Dport</th><th>Summary</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <script>
+      const tbody = document.querySelector('#packets tbody');
+      const status = document.getElementById('status');
+
+      async function fetchPackets() {
+        try {
+          const r = await fetch('/api/packets', {cache:"no-store"});
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const data = await r.json();
+          status.textContent = `Updated: ${new Date().toLocaleTimeString()} — ${data.length} packets stored`;
+          tbody.innerHTML = '';
+          for (let i = 0; i < Math.min(50, data.length); i++) {  // show most recent 50
+            const p = data[i];
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="small">${p.time||''}</td>
+              <td>${p.src||''}</td>
+              <td>${p.dst||''}</td>
+              <td class="small">${p.layer||p.proto||''}</td>
+              <td class="small">${p.sport||''}</td>
+              <td class="small">${p.dport||''}</td>
+              <td>${p.summary || (p.payload_preview ? '<span class="payload">'+p.payload_preview+'</span>' : '')}</td>
+            `;
+            tbody.appendChild(tr);
+          }
+        } catch (err) {
+          status.textContent = 'Error: ' + err.message;
+        }
+      }
+
+      fetchPackets();
+      setInterval(fetchPackets, 2000);
+    </script>
+  </body>
+</html>

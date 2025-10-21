@@ -1,0 +1,21 @@
+# Virtualenv
+.venv/
+venv/
+env/
+.env/
+
+# Bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Editors
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Logs, temp
+*.log
+*.pid
